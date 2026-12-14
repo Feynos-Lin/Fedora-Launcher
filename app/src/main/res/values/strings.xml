@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Feynos Launcher</string>
+    <string name="lock_service_label">Feynos Launcher – Lock &amp; Power</string>
+    <string name="lock_service_desc">Lets Feynos Launcher lock the screen (double-tap or Sleep button), open the power menu and show recent apps. It does not read your screen content.</string>
+</resources>
