@@ -1,11 +1,9 @@
-## Feynos Launcher 1.2
+## Feynos Launcher 1.3
 
-**New: separate home screens for folded and unfolded (like One UI)**
-- The cover screen and the inner screen each have their own desktops, icons, folders, widgets and pinned panel apps
-- Switches automatically when you fold or unfold
-- The first time you unfold, your cover layout is copied over and re-arranged to fit the bigger grid
-- Settings → Desktop → *Folded & unfolded*: turn it off to share one layout, or copy the other screen's layout over
-- Backups now include both layouts
+**New: swipe down to close**
+- Swipe down on the application launcher (Kickoff) to close it — from anywhere on it, or keep pulling once a list is scrolled to the top
+- Also works on the full-screen Application Dashboard, folders, the calendar, system tray and notification popups
+- With the panel at the top, swipe up instead
 
-**From 1.1**
-- Import from One UI Home (Settings → Backup & Restore)
+**From 1.2**
+- Separate home screens for folded and unfolded (Settings → Desktop → Folded & unfolded)

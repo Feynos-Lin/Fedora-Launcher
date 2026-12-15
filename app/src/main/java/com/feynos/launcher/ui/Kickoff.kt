@@ -553,6 +553,7 @@ fun Dashboard() {
     var query by remember { mutableStateOf("") }
     var cat by remember { mutableStateOf("All Applications") }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.78f)).plainClick { Ui.close() }) {
+      SwipeToDismiss(down = true) {
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp).imePadding()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BreezeField(query, { query = it }, "Type to search…", Modifier.weight(1f).widthIn(max = 600.dp), onDone = { runFirst(ctx, query) })
@@ -586,6 +587,7 @@ fun Dashboard() {
                 }
             }
         }
+    }
     }
 }
 

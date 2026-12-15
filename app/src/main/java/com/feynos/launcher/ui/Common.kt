@@ -16,6 +16,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
@@ -410,3 +414,70 @@ fun rememberNetwork(): State<String> {
 }
 
 fun overlayIs(o: Overlay) = Ui.overlay == o
+
+
+/**
+ * Lets a popup be dismissed by swiping it toward the panel (down for a bottom panel).
+ * Works from anywhere on the popup, including after a list inside has been scrolled to its end.
+ */
+@Composable
+fun SwipeToDismiss(down: Boolean = true, onDismiss: () -> Unit = { Ui.close() }, content: @Composable () -> Unit) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val threshold = with(density) { 96.dp.toPx() }
+    val dir = if (down) 1f else -1f
+    var offset by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val dismiss by androidx.compose.runtime.rememberUpdatedState(onDismiss)
+
+    fun pull(delta: Float) { offset = (offset + delta).let { if (it * dir < 0f) 0f else it } }
+    suspend fun settle(velocity: Float) {
+        if (offset * dir > threshold || (offset * dir > 0f && velocity * dir > 1500f)) {
+            dismiss()
+        } else {
+            androidx.compose.animation.core.animate(offset, 0f) { v, _ -> offset = v }
+        }
+    }
+
+    val conn = remember(down) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                // Already pulled and moving back: shrink the pull before the list scrolls.
+                if (offset * dir > 0f && available.y * dir < 0f) {
+                    val before = offset
+                    pull(available.y)
+                    return Offset(0f, offset - before)
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                if (source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput && available.y * dir > 0f) {
+                    pull(available.y)
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                if (offset * dir > 0f) {
+                    settle(available.y)
+                    return available
+                }
+                return androidx.compose.ui.unit.Velocity.Zero
+            }
+        }
+    }
+    Box(
+        Modifier
+            .graphicsLayer {
+                translationY = offset
+                alpha = 1f - (kotlin.math.abs(offset) / (threshold * 4f)).coerceIn(0f, 0.5f)
+            }
+            .nestedScroll(conn)
+            .draggable(
+                state = rememberDraggableState { d -> pull(d) },
+                orientation = Orientation.Vertical,
+                onDragStopped = { v -> settle(v) },
+            )
+    ) { content() }
+}

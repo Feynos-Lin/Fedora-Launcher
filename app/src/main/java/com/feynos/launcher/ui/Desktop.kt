@@ -531,7 +531,7 @@ fun FolderPopup(id: Long) {
     val ctx = LocalContext.current
     val apps = item.apps.mapNotNull { AppRepo.get(it) }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).plainClick { Ui.close() }, contentAlignment = Alignment.Center) {
-        PopIn {
+        PopIn { SwipeToDismiss(down = true) {
             PlasmaSurface(Modifier.sizeIn(maxWidth = 420.dp).fillMaxWidth(0.88f).plainClick { }) {
                 Column(Modifier.padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -568,6 +568,6 @@ fun FolderPopup(id: Long) {
                     }
                 }
             }
-        }
+        } }
     }
 }

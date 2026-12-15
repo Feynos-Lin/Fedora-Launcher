@@ -175,7 +175,7 @@ fun PopupHost(start: Boolean, panelTotal: androidx.compose.ui.unit.Dp, content: 
                     bottom = if (top) 6.dp else panelTotal + 2.dp,
                 )
                 .plainClick { }
-        ) { PopIn(fromBottom = !top) { content() } }
+        ) { PopIn(fromBottom = !top) { SwipeToDismiss(down = !top) { content() } } }
     }
 }
 
