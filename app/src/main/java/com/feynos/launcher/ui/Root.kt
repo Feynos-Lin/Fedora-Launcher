@@ -105,6 +105,13 @@ fun LauncherRoot() {
             WindowCompat.getInsetsController(w, view).isAppearanceLightStatusBars = false
         }
 
+        val conf = androidx.compose.ui.platform.LocalConfiguration.current
+        val wantUnfolded = s.separateLayouts && conf.smallestScreenWidthDp >= 600
+        LaunchedEffect(wantUnfolded) {
+            val (c, r) = estimateGrid(conf.screenWidthDp, conf.screenHeightDp)
+            LayoutStore.useProfile(if (wantUnfolded) "unfolded" else "folded", c, r)
+        }
+
         val pagerState = rememberPagerState(pageCount = { prefs.desktopCount.coerceIn(1, 12) })
         LaunchedEffect(Ui.pageRequest) {
             Ui.pageRequest?.let {
@@ -500,4 +507,13 @@ private fun OneUiImportDialog() {
             if (sc != null && sc.rows.isNotEmpty() && r == null) TextButton(onClick = { Ui.dialog = null }) { Text("Cancel") }
         },
     )
+}
+
+/** Grid size the desktop will use for a screen of this size (same rules as [Desktop]). */
+fun estimateGrid(wDp: Int, hDp: Int): Pair<Int, Int> {
+    val s = prefs
+    val h = hDp - s.panelHeight - 60
+    val c = if (s.columns > 0) s.columns else ((wDp - 16) / 92f).toInt().coerceIn(4, 12)
+    val r = if (s.rows > 0) s.rows else (h / 108f).toInt().coerceIn(4, 12)
+    return c to r
 }

@@ -343,6 +343,24 @@ private fun DesktopPageSettings() {
         Div()
         SliderRow("Number of desktops", s.desktopCount.toFloat(), 1f..8f, 6, { "${it.roundToInt()}" }) { s.desktopCount = it.roundToInt() }
     }
+    Group("Folded & unfolded") {
+        SwitchRow(
+            "Separate home screens for folded and unfolded",
+            "Like One UI: the cover screen and the inner screen each keep their own pages, icons, widgets and panel apps",
+            s.separateLayouts,
+        ) { s.separateLayouts = it }
+        if (s.separateLayouts) {
+            Div()
+            val here = if (com.feynos.launcher.LayoutStore.unfolded) "inner (unfolded) screen" else "cover (folded) screen"
+            val other = if (com.feynos.launcher.LayoutStore.unfolded) "cover screen" else "inner screen"
+            Text("You're editing the $here layout.", color = LocalBreeze.current.dim, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+            Div()
+            ActionRow("Copy the $other layout here", "Replaces this screen's icons, folders and panel apps. Android widgets aren't copied.") {
+                val (c, r) = estimateGrid(Ui.deskWDp.toInt() + 16, Ui.deskHDp.toInt() + s.panelHeight + 60)
+                com.feynos.launcher.LayoutStore.copyFromOther(c, r)
+            }
+        }
+    }
     Group("Icons") {
         SwitchRow("Show labels", checked = s.showLabels) { s.showLabels = it }
         Div()

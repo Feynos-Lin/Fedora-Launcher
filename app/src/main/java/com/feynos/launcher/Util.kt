@@ -285,7 +285,8 @@ object Backup {
                 .put("app", "Feynos Launcher")
                 .put("version", BuildConfig.VERSION_NAME)
                 .put("prefs", p)
-                .put("layout", LayoutStore.toJson())
+                .put("layout", LayoutStore.jsonFor("folded") ?: org.json.JSONArray())
+                .put("layoutUnfolded", LayoutStore.jsonFor("unfolded") ?: org.json.JSONArray())
             ctx.contentResolver.openOutputStream(uri)?.use { it.write(o.toString(2).toByteArray()) }
             Toast.makeText(ctx, "Settings exported", Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
@@ -312,6 +313,9 @@ object Backup {
             ed.putBoolean("firstRun", false)
             ed.commit()
             File(ctx.filesDir, "layout.json").writeText(o.getJSONArray("layout").toString())
+            val unf = File(ctx.filesDir, "layout_unfolded.json")
+            val u = o.optJSONArray("layoutUnfolded")
+            if (u != null && u.length() > 0) unf.writeText(u.toString()) else unf.delete()
             Toast.makeText(ctx, "Restored — restarting", Toast.LENGTH_SHORT).show()
             restart(ctx)
         } catch (e: Exception) {

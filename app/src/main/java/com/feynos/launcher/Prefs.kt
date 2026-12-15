@@ -70,7 +70,12 @@ class LauncherPrefs(val sp: SharedPreferences) {
     // Desktop
     var columns by int("columns", 0) // 0 = auto
     var rows by int("rows", 0)
-    var desktopCount by int("desktopCount", 2)
+    private var desktopCountFolded by int("desktopCount", 2)
+    private var desktopCountUnfolded by int("desktopCountUnfolded", 2)
+    var desktopCount: Int
+        get() = if (LayoutStore.unfolded) desktopCountUnfolded else desktopCountFolded
+        set(v) { if (LayoutStore.unfolded) desktopCountUnfolded = v else desktopCountFolded = v }
+    var separateLayouts by bool("separateLayouts", true)
     var lockDesktop by bool("lockDesktop", false)
     var hideStatusBar by bool("hideStatusBar", false)
 
@@ -105,7 +110,11 @@ class LauncherPrefs(val sp: SharedPreferences) {
     // Apps
     var hidden by list("hidden")
     var favorites by list("favorites")
-    var pinned by list("pinned")
+    private var pinnedFolded by list("pinned")
+    private var pinnedUnfolded by list("pinnedUnfolded")
+    var pinned: List<String>
+        get() = if (LayoutStore.unfolded) pinnedUnfolded else pinnedFolded
+        set(v) { if (LayoutStore.unfolded) pinnedUnfolded = v else pinnedFolded = v }
     var recent by list("recent")
     var launchCounts by map("launchCounts")
     var customLabels by map("customLabels")
