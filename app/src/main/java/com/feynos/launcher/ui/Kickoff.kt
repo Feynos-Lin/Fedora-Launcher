@@ -149,6 +149,7 @@ private val launcherCmds = listOf(
     LauncherCmd(listOf("launcher settings", "configure", "plasma", "kde", "theme"), "Launcher Settings", Icons.Filled.Settings) { Ui.openSettings(null) },
     LauncherCmd(listOf("edit mode"), "Enter Edit Mode", Icons.Filled.Dashboard) { Ui.editMode = true },
     LauncherCmd(listOf("screenshot"), "Take Screenshot", Icons.Filled.Image) { SystemActions.screenshot(it) },
+    LauncherCmd(listOf("import", "one ui", "oneui", "samsung"), "Import from One UI Home…", Icons.Filled.Download) { Ui.dialog = com.feynos.launcher.DialogState.OneUiImport },
 )
 
 private val webShortcuts = mapOf(

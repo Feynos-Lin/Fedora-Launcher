@@ -32,7 +32,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddToHomeScreen
+import androidx.compose.material.icons.automirrored.filled.AddToHomeScreen
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -333,7 +333,7 @@ fun AppMenu(app: AppInfo, expanded: Boolean, onDismiss: () -> Unit, source: Menu
             }
         }
         if (source !is MenuSource.Desktop) {
-            MenuItem("Add to Desktop", Icons.Filled.AddToHomeScreen) {
+            MenuItem("Add to Desktop", Icons.AutoMirrored.Filled.AddToHomeScreen) {
                 LayoutStore.place("app", app.key); done()
             }
         }

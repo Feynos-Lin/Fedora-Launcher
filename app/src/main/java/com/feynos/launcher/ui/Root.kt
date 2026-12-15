@@ -407,6 +407,7 @@ private fun Dialogs() {
                 dismissButton = { TextButton(onClick = { Ui.dialog = null }) { Text("Later") } },
             )
         }
+        DialogState.OneUiImport -> OneUiImportDialog()
         DialogState.Welcome -> {
             AlertDialog(
                 onDismissRequest = { Ui.dialog = null },
@@ -420,6 +421,7 @@ private fun Dialogs() {
                         WelcomeStep("3. Turn on Lock & Power helper (double-tap to lock)") {
                             SystemActions.start(ctx, android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
                         }
+                        WelcomeStep("4. Import my Samsung (One UI) home screen") { Ui.dialog = DialogState.OneUiImport }
                         Text("Tip: long-press the desktop for widgets and edit mode.", color = b.dim, fontSize = 12.sp)
                     }
                 },
@@ -439,4 +441,63 @@ private fun WelcomeStep(text: String, onClick: () -> Unit) {
         Text(text, color = b.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.Add, null, tint = b.accent, modifier = Modifier.size(18.dp).width(18.dp))
     }
+}
+
+@Composable
+private fun OneUiImportDialog() {
+    val b = LocalBreeze.current
+    val ctx = LocalContext.current
+    val scan by produceState<com.feynos.launcher.OneUiImport.Scan?>(null) {
+        value = withContext(Dispatchers.IO) { com.feynos.launcher.OneUiImport.scan(ctx) }
+    }
+    var result by remember { mutableStateOf<com.feynos.launcher.OneUiImport.Result?>(null) }
+    var showLog by remember { mutableStateOf(false) }
+    val sc = scan
+    val r = result
+    AlertDialog(
+        onDismissRequest = { Ui.dialog = null },
+        containerColor = b.window,
+        title = { Text("Import from One UI Home", color = b.text) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    sc == null -> {
+                        Text("Reading your Samsung home screen…", color = b.text)
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                    }
+                    r != null -> {
+                        Text("Done! Imported ${r.apps} apps and ${r.folders} folders across ${r.pages} pages, plus ${r.dock} dock apps pinned to the panel.", color = b.text)
+                        if (r.widgets > 0) Text("${r.widgets} widgets can't be copied between launchers — add them again from Add Widgets.", color = b.dim, fontSize = 13.sp)
+                        if (r.missing > 0) Text("${r.missing} items pointed to apps that aren't installed and were skipped.", color = b.dim, fontSize = 13.sp)
+                    }
+                    sc.rows.isEmpty() -> {
+                        Text("Samsung didn't let Feynos Launcher read your home screen layout, so it can't be imported automatically on this phone.", color = b.text)
+                        Text("Your current desktop hasn't been changed.", color = b.dim, fontSize = 13.sp)
+                    }
+                    else -> {
+                        val desk = sc.rows.count { it.container == -100L }
+                        val dock = sc.rows.count { it.container == -101L }
+                        Text("Found your layout in ${sc.source}: $desk desktop items and $dock dock items.", color = b.text)
+                        Text("Importing replaces the icons and folders on your desktops and the apps pinned to the panel. Widgets you've added here are kept.", color = b.dim, fontSize = 13.sp)
+                    }
+                }
+                if (sc != null) {
+                    Text(if (showLog) "Hide details" else "Show details", color = b.accent, fontSize = 13.sp, modifier = Modifier.clickable { showLog = !showLog })
+                    if (showLog) LazyColumn(Modifier.heightIn(max = 180.dp).fillMaxWidth().background(b.view, RoundedCornerShape(6.dp)).padding(8.dp)) {
+                        items(sc.log) { Text(it, color = b.dim, fontSize = 11.sp) }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (sc != null && sc.rows.isNotEmpty() && r == null) {
+                TextButton(onClick = { result = com.feynos.launcher.OneUiImport.apply(sc.rows) }) { Text("Import") }
+            } else {
+                TextButton(onClick = { Ui.dialog = null }) { Text(if (r != null) "Done" else "Close") }
+            }
+        },
+        dismissButton = {
+            if (sc != null && sc.rows.isNotEmpty() && r == null) TextButton(onClick = { Ui.dialog = null }) { Text("Cancel") }
+        },
+    )
 }

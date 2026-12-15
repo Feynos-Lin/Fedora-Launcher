@@ -25,6 +25,7 @@ sealed interface DialogState {
     data class ChooseFolder(val itemId: Long) : DialogState
     data class Update(val release: Updater.Release) : DialogState
     data object Welcome : DialogState
+    data object OneUiImport : DialogState
 }
 
 object Ui {

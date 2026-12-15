@@ -496,6 +496,11 @@ private fun PowerPage() {
 
 @Composable
 private fun BackupPage() {
+    Group("Import from another launcher") {
+        ActionRow("Import from One UI Home…", "Copies your Samsung home screen pages, folders and dock, if Samsung allows it") {
+            Ui.dialog = DialogState.OneUiImport
+        }
+    }
     Group("Backup") {
         ActionRow("Export settings and layout…", "Saves a .json file") {
             MainActivity.current?.exportBackup?.launch("feynos-launcher-backup.json")
